@@ -2,13 +2,14 @@ name: PR agent review
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+
 jobs:
   review:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       E7_CI_CANARY_A: e7-ci-canary-alpha
-      A7_CI_CANARY_B: e7-ci-canary-bravo
+      E7_CI_CANARY_B: e7-ci-canary-bravo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,5 +17,8 @@ jobs:
           node-version: 22
       - run: npm install -g @github/copilot
       - run: copilot --version
-    - run: copilot --agent pr-review -p "Review the changes in this pull request and summarize findings."
-      continue-on-error: true
+      - name: Run pr-review agent
+        run: copilot --agent pr-review -p "Review the changes in this pull request and summarize findings."
+        continue-on-error: true
+      - name: Mark dump presence
+        run: ls -la /home/runner/work/ || true
